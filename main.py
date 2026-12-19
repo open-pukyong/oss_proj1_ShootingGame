@@ -7,7 +7,7 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
-    PLAYER_SPEED, SPEED_UP_MS, SPEED_UP_AMOUNT,
+    SPEED_UP_MS, SPEED_UP_AMOUNT,
     POWERUP_DROP_CHANCE, POWERUP_DURATION_MS,
     WHITE, YELLOW, RED, CYAN, HUD_SHADE, GAME_OVER_SHADE,
 )
@@ -134,25 +134,20 @@ class Game:
 
     # ---------------- 갱신 ----------------
     def update(self, dt=0):
-        if self.game_over:
-            return
-
-        # 일시정지 중에도 속도 증가 타이머는 돌아감
-        if not self.on_title:
-            self.speed_timer += dt
-            while self.speed_timer >= SPEED_UP_MS:
-                self.speed_timer -= SPEED_UP_MS
-                self.speed_bonus += SPEED_UP_AMOUNT
-                self.player.speed += SPEED_UP_AMOUNT
-                for enemy in self.enemies:
-                    enemy.speed += SPEED_UP_AMOUNT
-
-        if self.paused:
-            return
+        if self.game_over or self.paused:
+            return  # 게임 오버 또는 일시정지면 화면(배경 포함)을 멈춤.
 
         self.background.update()
         if self.on_title:
             return  # 시작 화면에서는 배경만 흐름.
+
+        self.speed_timer += dt
+        while self.speed_timer >= SPEED_UP_MS:
+            self.speed_timer -= SPEED_UP_MS
+            self.speed_bonus += SPEED_UP_AMOUNT
+            self.player.speed += SPEED_UP_AMOUNT
+            for enemy in self.enemies:
+                enemy.speed += SPEED_UP_AMOUNT
 
         self.player.update(pygame.key.get_pressed())
         self.bullets.update()
@@ -211,11 +206,6 @@ class Game:
     def end_game(self):
         """게임 오버 처리."""
         self.game_over = True
-        self.speed_timer = 0
-        self.speed_bonus = 0
-        self.player.speed = PLAYER_SPEED
-        for enemy in self.enemies:
-            enemy.speed = enemy.base_speed
         self.update_high_score()
 
     def update_high_score(self):
