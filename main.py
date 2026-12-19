@@ -7,7 +7,7 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
-    SURVIVAL_SCORE_INTERVAL_MS, SURVIVAL_SCORES,
+    SURVIVAL_SCORE_INTERVAL_MS, SURVIVAL_SCORES, MAX_FRAME_MS,
     POWERUP_DROP_CHANCE, POWERUP_DURATION_MS,
     WHITE, YELLOW, RED, CYAN, HUD_SHADE, GAME_OVER_SHADE,
 )
@@ -155,7 +155,7 @@ class Game:
 
     def update_survival_score(self, dt):
         """플레이 중 누적된 생존 시간에 따라 1초마다 생존 점수를 번갈아 더한다."""
-        self.survival_elapsed_ms += dt
+        self.survival_elapsed_ms += min(dt, MAX_FRAME_MS)
         while self.survival_elapsed_ms >= SURVIVAL_SCORE_INTERVAL_MS:
             self.survival_elapsed_ms -= SURVIVAL_SCORE_INTERVAL_MS
             self.score += SURVIVAL_SCORES[self.survival_score_index]
