@@ -7,6 +7,7 @@ import pygame
 from settings import (
     WIDTH, HEIGHT, FPS, TITLE, HIGHSCORE_FILE,
     ENEMY_SPAWN_MS, START_LIVES, SCORE_PER_ENEMY,
+    SURVIVAL_SCORE_INTERVAL_MS, SURVIVAL_SCORES, MAX_FRAME_MS,
     SPEED_UP_MS, SPEED_UP_AMOUNT,
     POWERUP_DROP_CHANCE, POWERUP_DURATION_MS,
     WHITE, YELLOW, RED, CYAN, HUD_SHADE, GAME_OVER_SHADE,
@@ -72,6 +73,8 @@ class Game:
         self.player = Player()
         self.all_sprites.add(self.player)
         self.score = 0
+        self.survival_elapsed_ms = 0
+        self.survival_score_index = 0
         self.lives = START_LIVES
         self.speed_timer = 0
         self.speed_bonus = 0
@@ -156,9 +159,18 @@ class Game:
 
         self.handle_bullet_hits()
         self.handle_powerup_pickups()
+        self.update_survival_score(dt)
 
         self.handle_life_loss()
         self.check_game_over()
+
+    def update_survival_score(self, dt):
+        """플레이 중 누적된 생존 시간에 따라 1초마다 생존 점수를 번갈아 더한다."""
+        self.survival_elapsed_ms += min(dt, MAX_FRAME_MS)
+        while self.survival_elapsed_ms >= SURVIVAL_SCORE_INTERVAL_MS:
+            self.survival_elapsed_ms -= SURVIVAL_SCORE_INTERVAL_MS
+            self.score += SURVIVAL_SCORES[self.survival_score_index]
+            self.survival_score_index = (self.survival_score_index + 1) % len(SURVIVAL_SCORES)
 
     def handle_bullet_hits(self):
         """총알과 부딪힌 적과 총알을 둘 다 없애고, 맞힌 적 하나당 SCORE_PER_ENEMY 점을 더한다."""
